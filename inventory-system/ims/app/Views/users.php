@@ -1,0 +1,26 @@
+<?php $pageTitle = 'Users & roles'; ?>
+<header class="page-heading"><div><span class="eyebrow">ACCESS CONTROL</span><h1>Users & roles</h1><p>Create accounts, assign roles and scope users to locations.</p></div><button class="button button-primary" type="button" onclick="document.getElementById('provisionUser').showModal()">＋ Create user</button></header>
+<section class="panel"><div class="panel-heading"><div><h2>Accounts</h2><p><?= count($users) ?> total users</p></div></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>ROLE</th><th>LOCATIONS</th><th>STATUS</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody>
+<?php foreach ($users as $user): ?><tr>
+  <td><strong><?= e($user['username']) ?></strong><small class="subline"><?= e($user['email']) ?></small></td>
+  <td><?php if ((int)$user['id'] !== (int)$currentUser['id']): ?><form method="post" action="<?= e($basePath) ?>/users/<?= (int)$user['id'] ?>/role" class="user-role-form"><input type="hidden" name="_csrf" value="<?= e($csrf) ?>"><select name="role" aria-label="Role for <?= e($user['username']) ?>"><?php foreach ($roles as $role): ?><option value="<?= e($role['name']) ?>" <?= $user['role'] === $role['name'] ? 'selected' : '' ?>><?= e($role['label']) ?></option><?php endforeach; ?></select><button class="button button-small button-quiet">Save</button></form><?php else: ?><?= e($roleLabels[$user['role']] ?? $user['role']) ?><?php endif; ?></td>
+  <td><?= e($user['locations'] ?? '—') ?></td><td><span class="badge <?= $user['is_active'] ? 'badge-green' : 'badge-red' ?>"><?= $user['is_active'] ? 'Active' : 'Disabled' ?></span></td><td><?= e(date('M j, Y', strtotime($user['created_at']))) ?></td>
+  <td><?php if ((int)$user['id'] !== (int)$currentUser['id']): ?><form method="post" action="<?= e($basePath) ?>/users/<?= (int)$user['id'] ?>/toggle"><input type="hidden" name="_csrf" value="<?= e($csrf) ?>"><button class="button button-small button-quiet"><?= $user['is_active'] ? 'Revoke access' : 'Restore access' ?></button></form><?php else: ?>You<?php endif; ?></td>
+</tr><?php endforeach; ?>
+</tbody></table></div></section>
+
+<dialog id="provisionUser" class="product-dialog"><form method="post" action="<?= e($basePath) ?>/users/create" class="modal-card password-form">
+  <div class="modal-heading"><div><span class="eyebrow">ACCESS CONTROL</span><h2>Create user</h2><p>Assign a role and at least one location.</p></div><button type="button" class="icon-button" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div>
+  <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+  <div class="form-grid">
+    <label>Username<input name="username" required minlength="3" maxlength="60" pattern="[A-Za-z0-9._\-]+" autocomplete="username"></label>
+    <label>Email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>
+    <label>Temporary password<div class="password-wrap"><input name="password" type="password" minlength="12" maxlength="255" required autocomplete="new-password" data-password><button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false"><svg class="eye-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off-icon" aria-hidden="true" viewBox="0 0 24 24" hidden><path d="m3 3 18 18M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></label>
+    <label>Confirm password<div class="password-wrap"><input name="confirm_password" type="password" minlength="12" maxlength="255" required autocomplete="new-password" data-password-confirm><button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false"><svg class="eye-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off-icon" aria-hidden="true" viewBox="0 0 24 24" hidden><path d="m3 3 18 18M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></label>
+    <div class="password-strength wide-field" aria-live="polite"><div class="strength-track"><span></span></div><small data-strength-label>Strength: Weak</small></div>
+    <small class="password-match wide-field" data-password-match aria-live="polite"></small>
+    <label class="wide-field">Role<select name="role" required><?php foreach ($roles as $role): ?><option value="<?= e($role['name']) ?>" <?= $role['name'] === 'store_clerk' ? 'selected' : '' ?>><?= e($role['label']) ?></option><?php endforeach; ?></select></label>
+    <fieldset class="wide-field location-checks"><legend>Assigned locations</legend><?php foreach ($locations as $location): ?><label><input type="checkbox" name="location_ids[]" value="<?= (int)$location['id'] ?>"> <?= e($location['name']) ?></label><?php endforeach; ?></fieldset>
+  </div>
+  <div class="modal-actions"><button type="button" class="button button-quiet" onclick="this.closest('dialog').close()">Cancel</button><button class="button button-primary">Create account</button></div>
+</form></dialog>

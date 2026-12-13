@@ -1,0 +1,9 @@
+<?php $pageTitle = 'Stock activity'; ?>
+<header class="page-heading"><div><span class="eyebrow">AUDIT LEDGER</span><h1>Stock activity</h1><p>Chronological, immutable record of stock movements for your assigned locations.</p></div></header>
+<section class="panel">
+  <form class="toolbar filters" method="get"><input name="product" value="<?= e($filters['product'] ?? '') ?>" placeholder="Search product or SKU"><input name="user" value="<?= e($filters['user'] ?? '') ?>" placeholder="Username"><label>From <input type="date" name="from" value="<?= e($filters['from'] ?? '') ?>"></label><label>To <input type="date" name="to" value="<?= e($filters['to'] ?? '') ?>"></label><button class="button button-secondary">Filter</button><a class="button button-quiet" href="<?= e($basePath) ?>/activity">Reset</a></form>
+  <div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>LOCATION</th><th>TYPE</th><th>CHANGE</th><th>ON-HAND</th><th>USER</th><th>DATE</th><th>NOTE</th></tr></thead><tbody>
+  <?php foreach ($movements as $row): ?><tr><td><strong><?= e($row['product']) ?></strong><small class="subline"><?= e($row['sku']) ?></small></td><td><?= e($row['location']) ?></td><td><span class="badge badge-neutral"><?= e(str_replace('_', ' ', $row['type'])) ?></span></td><td class="<?= (int)$row['quantity_change'] < 0 ? 'negative' : 'positive' ?>"><?= (int)$row['quantity_change'] > 0 ? '+' : '' ?><?= (int)$row['quantity_change'] ?></td><td><?= $row['quantity_after'] === null ? '—' : (int)$row['quantity_after'] ?></td><td><?= e($row['username'] ?? 'System') ?></td><td><?= e(date('M j, Y H:i', strtotime($row['created_at']))) ?></td><td><?= e($row['note'] ?? '') ?></td></tr><?php endforeach; ?>
+  <?php if (!$movements): ?><tr><td colspan="8"><div class="empty-state">No movements match these filters.</div></td></tr><?php endif; ?>
+  </tbody></table></div>
+</section>
